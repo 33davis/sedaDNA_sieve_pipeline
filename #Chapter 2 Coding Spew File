@@ -3809,4 +3809,265 @@ in order to the whitelist code to work (all R based) it needs to run on rosalind
 4) use install.packages("package_name") here
 5) after downloads, use q() to quit cli session
 6) type "y" to save changes to your personal rosalind R desktop
-7) now can run R scripts where you just have "library(package_name)" because it's been installed into your local R image, which is what is pulled up during the thing. 
+
+
+################### 04.06.2026 ###########################
+#### BIG NOTE #########
+from complete RAMS_SO_WHITELIST_COMPLETE, 
+
+removed Anas platyrhynchus!!!!!! --> over represented single duck with over
+ View(so_wgs_euks2_slim_subset)
+> length(so_wgs_euks2_slim_subset$tax_id==8839)
+[1] 6164
+> so_wgs_euks2_slim_subset %>% filter(tax_id == 8839) %>% nrow()
+[1] 3136
+
+
+################# 24.11.2026 #############################
+Mon Nov 23 13:28:37 AEDT 2026
+Host: dc7-a2-ru05.rosalind  JobID: 1538366.rosalind-pbs-0.tpac.org.au
+Groups to run (8): Birds Chordates_Outgroup Fish Fungi_Protists Invertebrates Mammalia Plants_Algae_Other Reptiles_Amphibians
+
+=========== Birds ===========
+Input accessions: 370
+URLs written:     325  -> assembly_fasta_urls_Birds.tsv
+Not found:        45  -> missing_paths_Birds.log
+md5checksums saved: 325   failed: 0 -> md5checksums_failed_Birds.log
+
+=========== Chordates_Outgroup ===========
+Input accessions: 76
+URLs written:     73  -> assembly_fasta_urls_Chordates_Outgroup.tsv
+Not found:        3  -> missing_paths_Chordates_Outgroup.log
+md5checksums saved: 73   failed: 0 -> md5checksums_failed_Chordates_Outgroup.log
+
+=========== Fish ===========
+Input accessions: 584
+URLs written:     570  -> assembly_fasta_urls_Fish.tsv
+Not found:        14  -> missing_paths_Fish.log
+md5checksums saved: 570   failed: 0 -> md5checksums_failed_Fish.log
+
+=========== Fungi_Protists ===========
+Input accessions: 265
+URLs written:     264  -> assembly_fasta_urls_Fungi_Protists.tsv
+Not found:        1  -> missing_paths_Fungi_Protists.log
+md5checksums saved: 264   failed: 0 -> md5checksums_failed_Fungi_Protists.log
+
+=========== Invertebrates ===========
+Input accessions: 1220
+URLs written:     1209  -> assembly_fasta_urls_Invertebrates.tsv
+Not found:        11  -> missing_paths_Invertebrates.log
+md5checksums saved: 1209   failed: 0 -> md5checksums_failed_Invertebrates.log
+
+=========== Mammalia ===========
+Input accessions: 264
+URLs written:     252  -> assembly_fasta_urls_Mammalia.tsv
+Not found:        12  -> missing_paths_Mammalia.log
+md5checksums saved: 252   failed: 0 -> md5checksums_failed_Mammalia.log
+
+=========== Plants_Algae_Other ===========
+Input accessions: 513
+URLs written:     509  -> assembly_fasta_urls_Plants_Algae_Other.tsv
+Not found:        4  -> missing_paths_Plants_Algae_Other.log
+md5checksums saved: 509   failed: 0 -> md5checksums_failed_Plants_Algae_Other.log
+
+=========== Reptiles_Amphibians ===========
+Input accessions: 93
+URLs written:     92  -> assembly_fasta_urls_Reptiles_Amphibians.tsv
+Not found:        1  -> missing_paths_Reptiles_Amphibians.log
+md5checksums saved: 92   failed: 0 -> md5checksums_failed_Reptiles_Amphibians.log
+
+========== SUMMARY ==========
+group                        urls  not_found   md5_failed
+Birds                         325         45            0
+Chordates_Outgroup             73          3            0
+Fish                          570         14            0
+Fungi_Protists                264          1            0
+Invertebrates                1209         11            0
+Mammalia                      252         12            0
+Plants_Algae_Other            509          4            0
+Reptiles_Amphibians            92          1            0
+Mon Nov 23 13:31:34 AEDT 2026
+========== DONE ==========
+
+# made interactive script to collate all of the missing logs into one, so they could be addressed: 
+
+  [[ "$snap_tag" != "mixed" && "$snap_tag" != "unknown" ]] || snap_note="groups were not all built from one known snapshot (see list above)"
+fi
+out="$BASE/missing_paths_all_groups_snapshot-${snap_tag}_run-${run_date}.tsv"
+# Sanity: rows written must equal rows read
+written=$(( $(wc -l < "$tmp") - 1 ))
+[[ "$written" -eq "$expected" ]] || { echo "ERROR: wrote $written rows but read $expected"; exit 1; }
+mv "$tmp" "$out"; trap - EXIT
+echo "Wrote $written rows from $(( ${#parts[@]} - absent )) of ${#parts[@]} groups -> $out"
+echo "By reason:"; awk -F'\t' 'NR>1{print $2}' "$out" | sort | uniq -c | sed 's/^/  /'
+rc=0
+[[ "$absent" -eq 0 ]] || { echo "NOTE: $absent group(s) had no log; rerun 01 for them"; rc=1; }
+[[ -z "$snap_note" ]] || { echo "NOTE: $snap_note"; rc=1; }
+exit "$rc"
+#END OF SCRIPT[davisee@rosalind-01 04_post_curation_database_scripts]$ qsub -I 
+qsub: waiting for job 1538512.rosalind-pbs-0.tpac.org.au to start
+qsub: job 1538512.rosalind-pbs-0.tpac.org.au ready
+[davisee@dc7-a2-ru05 ~]$ cd Refseq_2026/04_post_curation_database_scripts/
+[davisee@dc7-a2-ru05 04_post_curation_database_scripts]$ chmod +x rosalind_db_01b_collate_missing_paths.sh 
+[davisee@dc7-a2-ru05 04_post_curation_database_scripts]$ cd ../logs/
+[davisee@dc7-a2-ru05 logs]$ cd ../04_post_curation_database_scripts/
+[davisee@dc7-a2-ru05 04_post_curation_database_scripts]$ ./rosalind_db_01b_collate_missing_paths.sh 
+  Birds                       45 rows   snapshot: 2026-11-20
+  Chordates_Outgroup           3 rows   snapshot: 2026-11-20
+  Fish                        14 rows   snapshot: 2026-11-20
+  Fungi_Protists               1 rows   snapshot: 2026-11-20
+  Invertebrates               11 rows   snapshot: 2026-11-20
+  Mammalia                    12 rows   snapshot: 2026-11-20
+  Plants_Algae_Other           4 rows   snapshot: 2026-11-20
+  Reptiles_Amphibians          1 rows   snapshot: 2026-11-20
+Wrote 91 rows from 8 of 8 groups -> /data/imas_projects/ancient/share/Databases/2026_SO_RefGen_Chordataheavy_curated/missing_paths_all_groups_snapshot-2026-11-20_run-2026-11-24.tsv
+By reason:
+       76 NOT_IN_SNAPSHOT
+       15 SUPERSEDED
+
+#goal most likely : accept superseded genomes, try to figure out what to do with not_in_snapshot genomes, such as original next step of e-querying? 
+
+I am a bit confused what is different with my current script pipelines vs old, what has been adapted, and what has not been. The workflow goal is to make it that all accessions in the input accession files (have gone through stringent curation) are included in database download for eventual index making. I hace completed steps 00-01b. The rest of script steps are old pipelne versions that I am hoping to streamline/fix to reach goal. please not current discrepancies, total workflow, and missing data from uploaded scripts, noting that only scripts 00, 01, and 01b have actually been performed.
+
+I'll start by reading your two config files, which came through as uploads without content, and by checking line endings across all the scripts.
+
+00, 01 and 01b are the only scripts that use the new design. Every script from 02 on is still the old pipeline, and the uploaded copies of 02, 04, 05, 06 and 07 are byte-identical to the originals. The one exception is 03, which gained an API-key line. The new steps resolve 3,294 of your 3,385 unique accessions to download URLs. The other 91 (76 NOT_IN_SNAPSHOT, 15 SUPERSEDED) have no route, and nothing downstream handles them yet.
+
+What changed
+Stage	Old pipeline	Now
+Finding URLs	EDirect queries per batch (502 stalls, silent drops)	Pinned snapshot with a local lookup (00, 01)
+Missing accessions	Vague dropped_*.log	Reason-coded and collated (01, 01b)
+Verification data	None	md5checksums per assembly, plus a provenance file per group (01)
+Settings	Hardcoded in every script	config.env, so far used only by 01b
+Download, failure handling, cleaning, splitting, indexing	02 to 07	Unchanged
+Script by script
+Script	Run?	Adapted?	What is still old or wrong
+00	Yes	Yes	Snapshot path is hardcoded. DOWNLOADED_AT was set by hand from the file's modified time after the job failed, so note that in your docs.
+01	Yes	Partly	Your current wsnapshot__1_ has the reason codes but hardcoded paths and email. The "depracated" version has the config loader but the old awk without reason codes. They were never merged.
+01b	Yes	Yes	None.
+02	No	No	Group Fish hardcoded. It appends partial genomes after a failed download and has no retry or checksum check.
+03	No	Only the API key line	Still EDirect. Group Invertebrates hardcoded.
+04	No	No	Group Chordates_Outgroup hardcoded. It only retries URL_OK_RETRY failures.
+05	No	No	Reads db_groups_redo.txt, not your names file.
+06	No	No	Group Reptiles hardcoded.
+07	No	No	Part Fungi_Protists_part_001 hardcoded.
+Discrepancies that affect your goal, in priority order
+91 accessions have no route. Nothing from 02 on handles them. Each curated accession needs an explicit decision, either a recovery or a recorded drop.
+Failed downloads can disappear or corrupt the FASTA.
+02 appends partial data when a stream dies. I confirmed this with a truncated test file.
+04 retries only URL_OK_RETRY, so PATH_CHANGED, URL_DEAD and NO_FTP_PATH failures are never retried.
+04 appends a complete copy after a partial one, which gives duplicates.
+04 downloads into /tmp.
+Nothing checks that each accession ends up in the FASTA exactly once. Whether your existing FASTAs contain duplicates is unconfirmed until you run the duplicate-marker check.
+05 deletes the only accession-to-sequence mapping. The ### acc markers are the only place that records which assembly a contig came from. After cleaning, the FASTA headers carry only NCBI sequence IDs. You'll need the mapping later for a species whitelist and for classifying reads.
+The 05 to 06 to 07 handoffs don't connect.
+05 reads db_groups_redo.txt, not the names file.
+06 targets Reptiles, but the group folder is Reptiles_Amphibians. It writes to fna_test_bigparts.
+07 reads fna_parts/<part>.fasta.fna.
+06's seqkit command is also malformed: the comment inside the continuation chain ends the command, and -P isn't a split2 flag in v2.8.2. Check your environment's version with seqkit split2 --help.
+05's parallel grep ... & jobs end in a bare wait, so a failed cleaning job is never noticed.
+07 has no set -e. A failed bowtie2-build would go unflagged. Its iostat ... >> ... lines still write to a file named ..., and it has no index validation.
+Two versions of 01. Merge the config loader with the reason-code awk so provenance records the config.
+Hardcoding. Every script sets its own group, paths, conda environment and email. config.env also contains your email, so keep it out of git. The example file is clean.
+Target workflow
+00 snapshot. Done.
+01 URLs and checksums. Done, but merge the config loader into the reason-code version.
+01b collate missing accessions. Done.
+01c (new): apply your decisions to the accession lists and rerun 01 for changed groups, keeping curation_notes.tsv.
+02 (rewrite), per accession: temp file, then gzip -t, then a check against the saved checksum, then retry with backoff, then append once. This replaces 03 and 04.
+02b (new): build one table per accession showing input, URL, downloaded OK, and present once in the FASTA. The same step maps accession to sequence IDs to organism, using the snapshot's organism and taxid columns. It must run before 05.
+05, 06, 07: fix, take group and part as parameters, and write 06's output where 07 reads it. 07 validates each index when it finishes.
+
+####### new next step: create script to handle cases not currently handled. 
+
+######################## 25.11.2026 ###########################
+
+[davisee@dc7-a2-ru05 04_post_curation_database_scripts]$ ./rosalind_db_01c_add_superseded_url_accessions_for_rerun.sh 
+Using /data/imas_projects/ancient/share/Databases/2026_SO_RefGen_Chordataheavy_curated/missing_paths_all_groups_snapshot-2026-11-20_run-2026-11-24.tsv (snapshot
+: 2026-11-20)
+15 superseded accession(s) in 6 group(s)
+== Chordates_Outgroup
+   replace  GCA_982319175.1  GCA_982319175.2
+   replace  GCA_982319195.1  GCA_982319195.2
+   accessions: 76 -> 76   [CHANGED]
+== Fish
+   merged  GCA_914725855.1  GCA_914725855.3  (newer version already in list)
+   replace  GCA_021869965.1  GCA_021869965.2
+   replace  GCA_964197995.1  GCA_964197995.2
+   replace  GCF_960531495.1  GCF_960531495.2
+   accessions: 584 -> 583   [CHANGED]
+== Fungi_Protists
+   replace  GCA_059492065.1  GCA_059492065.2
+   accessions: 265 -> 265   [CHANGED]
+== Invertebrates
+   accessions: 1220 -> 1218   [CHANGED]
+   merged  GCA_036588685.1  GCA_036588685.2  (newer version already in list)
+   merged  GCA_932526225.1  GCA_932526225.2  (newer version already in list)
+   replace  GCA_002237135.2  GCA_002237135.5
+   replace  GCA_026250575.1  GCA_026250575.2
+   accessions: 1220 -> 1218   [CHANGED]
+
+== Mammalia
+   merged  GCA_964341445.1  GCA_964341445.2  (newer version already in list)
+   replace  GCA_951640355.1  GCA_951640355.2
+   replace  GCF_964341445.1  GCF_964341445.2
+   accessions: 264 -> 263   [CHANGED]
+
+== Reptiles_Amphibians
+   replace  GCA_031893055.1  GCA_031893055.2
+   accessions: 93 -> 93   [CHANGED]
+
+DRY RUN, nothing written. Would change: Chordates_Outgroup Fish Fungi_Protists Invertebrates Mammalia Reptiles_Amphibians
+Write them with:  bash rosalind_db_01c_add_superseded_url_accessions_for_rerun.sh --apply
+[davisee@dc7-a2-ru05 04_post_curation_database_scripts]$ ./rosalind_db_01c_add_superseded_url_accessions_for_rerun.sh --apply
+Using /data/imas_projects/ancient/share/Databases/2026_SO_RefGen_Chordataheavy_curated/missing_paths_all_groups_snapshot-2026-11-20_run-2026-11-24.tsv (snapshot: 2026-11-20)
+15 superseded accession(s) in 6 group(s)
+
+== Chordates_Outgroup
+   replace  GCA_982319175.1  GCA_982319175.2
+   replace  GCA_982319195.1  GCA_982319195.2
+   accessions: 76 -> 76   [CHANGED]
+   saved original: accessions_Chordates_Outgroup.original.txt
+
+== Fish
+   merged  GCA_914725855.1  GCA_914725855.3  (newer version already in list)
+   replace  GCA_021869965.1  GCA_021869965.2
+   replace  GCA_964197995.1  GCA_964197995.2
+   replace  GCF_960531495.1  GCF_960531495.2
+   accessions: 584 -> 583   [CHANGED]
+   saved original: accessions_Fish.original.txt
+
+== Fungi_Protists
+   replace  GCA_059492065.1  GCA_059492065.2
+   accessions: 265 -> 265   [CHANGED]
+   saved original: accessions_Fungi_Protists.original.txt
+
+== Invertebrates
+   merged  GCA_036588685.1  GCA_036588685.2  (newer version already in list)
+   merged  GCA_932526225.1  GCA_932526225.2  (newer version already in list)
+   replace  GCA_002237135.2  GCA_002237135.5
+   replace  GCA_026250575.1  GCA_026250575.2
+   accessions: 1220 -> 1218   [CHANGED]
+   saved original: accessions_Invertebrates.original.txt
+
+== Mammalia
+   merged  GCA_964341445.1  GCA_964341445.2  (newer version already in list)
+   replace  GCA_951640355.1  GCA_951640355.2
+   replace  GCF_964341445.1  GCF_964341445.2
+   accessions: 264 -> 263   [CHANGED]
+   saved original: accessions_Mammalia.original.txt
+
+== Reptiles_Amphibians
+   replace  GCA_031893055.1  GCA_031893055.2
+   accessions: 93 -> 93   [CHANGED]
+   saved original: accessions_Reptiles_Amphibians.original.txt
+
+Updated: Chordates_Outgroup Fish Fungi_Protists Invertebrates Mammalia Reptiles_Amphibians   (log: /data/imas_projects/ancient/share/Databases/2026_SO_RefGen_Chordataheavy_curated/superseded_replacements.tsv)
+Now rerun 01 for these groups, then 01b and verify_01.sh:
+  qsub -v ONLY=Chordates_Outgroup rosalind_db_01_pullpathurls_allgroups_wsnapshot.sh
+  qsub -v ONLY=Fish rosalind_db_01_pullpathurls_allgroups_wsnapshot.sh
+  qsub -v ONLY=Fungi_Protists rosalind_db_01_pullpathurls_allgroups_wsnapshot.sh
+  qsub -v ONLY=Invertebrates rosalind_db_01_pullpathurls_allgroups_wsnapshot.sh
+  qsub -v ONLY=Mammalia rosalind_db_01_pullpathurls_allgroups_wsnapshot.sh
+  qsub -v ONLY=Reptiles_Amphibians rosalind_db_01_pullpathurls_allgroups_wsnapshot.sh
+
